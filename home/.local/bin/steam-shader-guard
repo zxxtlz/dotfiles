@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Hold a shutdown/reboot inhibitor while Steam is downloading or compiling
+# shader caches, so a restart cannot interrupt a job and make it re-download
+# on the next boot.
+#
+# Override:  touch ~/.config/steam-shader-guard.disabled
+# Tune:      STEAM_SHADER_GUARD_MAX_MINUTES=30 (default), STEAM_SHADER_GUARD_POLL=15
+
+set -u
+
+STEAM_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/Steam"
+SHADER_LOG="$STEAM_DIR/logs/shader_log.txt"
+MAX_MINUTES="${STEAM_SHADER_GUARD_MAX_MINUTES:-30}"
+POLL_SECONDS="${STEAM_SHADER_GUARD_POLL:-15}"
+DISABLE_FILE="$HOME/.config/steam-shader-guard.disabled"
+
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/steam-shader-guard"
+mkdir -p "$STATE_DIR"
+PID_FILE="$STATE_DIR/inhibit.pid"
+START_FILE="$STATE_DIR/started"
+LOG_FILE="$STATE_DIR/guard.log"
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$LOG_FILE"; }
+notify() {
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send -a 'Steam shader guard' "$1" "$2" >/dev/null 2>&1 || true
+}
+
+steam_running() {
+    pgrep -x steam >/dev/null 2>&1
+}
+
+shader_busy() {
+    local starts=0 finishes=0
+    if [[ -r "$SHADER_LOG" ]]; then
+        starts=$(grep -c 'Starting Shader Swarm download job' "$SHADER_LOG" 2>/dev/null || true)
+        finishes=$(grep -c 'Finished Shader Swarm download job' "$SHADER_LOG" 2>/dev/null || true)
+        if (( starts > finishes )); then
+            return 0
+        fi
+    fi
+    # Files being written by an in-progress depot download / patch apply.
+    if [[ -d "$STEAM_DIR/steamapps/shadercache" ]]; then
+        find "$STEAM_DIR/steamapps/shadercache" -type f \
+            \( -path '*/downloads/*' -o -path '*/temp/*' -o -name 'state_*.patch' \) \
+            -mmin -2 -print -quit 2>/dev/null | grep -q . && return 0
+    fi
+    pgrep -f '/fossilize_replay( |$)' >/dev/null 2>&1
+}
+
+release_lock() {
+    [[ -f "$PID_FILE" ]] || return 0
+    local pid
+    pid=$(cat "$PID_FILE" 2>/dev/null || true)
+    if [[ -n "$pid" ]]; then
+        kill "$pid" 2>/dev/null || true
+        pkill -P "$pid" 2>/dev/null || true
+    fi
+    rm -f "$PID_FILE" "$START_FILE"
+    log 'released shutdown inhibitor'
+    notify 'Steam shaders finished' 'Safe to reboot now.'
+}
+
+trap 'release_lock' EXIT
+trap 'exit 0' TERM INT
+
+log "guard started (max ${MAX_MINUTES}m, poll ${POLL_SECONDS}s)"
+
+while true; do
+    if [[ -e "$DISABLE_FILE" ]]; then
+        release_lock
+    elif steam_running && shader_busy; then
+        if [[ ! -f "$PID_FILE" ]]; then
+            systemd-inhibit \
+                --what=shutdown \
+                --who='Steam shader guard' \
+                --why='Waiting for Steam shader download/processing to finish' \
+                --mode=block \
+                sleep infinity >/dev/null 2>&1 &
+            echo $! >"$PID_FILE"
+            date +%s >"$START_FILE"
+            log 'acquired shutdown inhibitor (Steam shader work active)'
+            notify 'Steam shaders busy' 'Reboot paused until shader work finishes, so it will not re-download tomorrow.'
+        else
+            started=$(cat "$START_FILE" 2>/dev/null || date +%s)
+            now=$(date +%s)
+            if (( now - started > MAX_MINUTES * 60 )); then
+                log "releasing inhibitor after ${MAX_MINUTES}m safety timeout"
+                release_lock
+            fi
+        fi
+    else
+        release_lock
+    fi
+    sleep "$POLL_SECONDS"
+done

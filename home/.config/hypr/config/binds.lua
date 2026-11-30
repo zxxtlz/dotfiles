@@ -17,6 +17,8 @@ end
 -- Window manipulation
 hl.bind(mainMod .. " + Escape",      hl.dsp.exec_cmd("hyprctl kill"))
 hl.bind(mainMod .. " + Q",           hl.dsp.window.close())
+-- LibrePods' X only hides it to the tray; this actually quits the process.
+hl.bind(mainMod .. " + ALT + Q",     hl.dsp.exec_cmd("/home/zxx/.local/bin/librepods-quit"))
 hl.bind(mainMod .. " + ALT + Space", hl.dsp.window.float({ action = "toggle" }))
 -- hl.bind(mainMod .. " + D",           hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen())

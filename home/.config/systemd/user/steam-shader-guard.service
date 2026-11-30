@@ -1,0 +1,12 @@
+[Unit]
+Description=Delay shutdown while Steam downloads/compiles shader caches
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/steam-shader-guard
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

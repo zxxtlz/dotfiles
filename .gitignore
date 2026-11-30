@@ -44,6 +44,9 @@ home/.config/cachyos/
 home/.config/configstore/
 home/.config/hd2arsenal/
 home/.config/etest/
+home/.config/wayvnc/
+home/.config/winboat/
+home/.config/systemd/user/wayvnc.service
 home/.config/sonora/
 home/.pulse-cookie
 home/.steampath

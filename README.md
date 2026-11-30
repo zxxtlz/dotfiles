@@ -90,6 +90,10 @@ simply do nothing until the app is installed.
   with `--no-packages`, install `bibata-cursor-theme` yourself.
 - **Ukishima** shell — the alternative shell that `shell-switch` can toggle
   to. Noctalia is the default.
+- **Ghosthand** — the external AirPlay project at `~/Ghosthand`; its systemd
+  units are included, but they only work if you clone that project there.
+- **WayVNC** — its config contains TLS keys and a password file, so neither
+  `~/.config/wayvnc/` nor `wayvnc.service` is committed.
 - **Secrets and app state** — SSH/GPG keys, credentials, browser profiles,
   clipboard history, `fish_variables`, Steam/Viber/Lunar data, etc.
 
@@ -169,9 +173,9 @@ installer (`~/.local/state/dotfiles-backups/`).
 | **Editor** | `~/.vimrc`, `~/.config/nvim/` (LazyVim), `~/.config/micro/` |
 | **Desktop theme** | `~/.config/gtk-3.0/`, `~/.config/gtk-4.0/`, `~/.config/qt5ct/`, `~/.config/qt6ct/`, `~/.config/nwg-look/`, `kdeglobals`, `xsettingsd`, `mimeapps.list` |
 | **Bars & widgets** | `~/.config/noctalia/`, `~/.config/rofi/`, `~/.config/btop/`, `~/.config/cava/` |
-| **Session / audio** | `~/.config/uwsm/`, `~/.config/wireplumber/`, `~/.config/systemd/user/cliphist-store.service` |
-| **Apps** | `~/.config/swappy/`, `~/.config/omasnap/`, `~/.config/qView/`, `~/.config/Thunar/`, `~/.config/kritarc`, `~/.config/vesktop-flags.conf` |
-| **Scripts** | `~/.local/bin/` — omasnap launcher, screenshot, shell-switch, wallpaper-theme, update-all, update-count, rofi-shortcuts, compress10mb, toggle-layout, session-idle/lock, hypr-plugins, … |
+| **Session / audio** | `~/.config/uwsm/`, `~/.config/wireplumber/`, `~/.config/systemd/user/` — cliphist, Steam shader guard, Ghosthand (AirPlay), UxPlay overrides, … |
+| **Apps** | `~/.config/swappy/`, `~/.config/omasnap/`, `~/.config/qView/`, `~/.config/Thunar/`, `~/.config/kritarc`, `~/.config/baloofileinformationrc`, `~/.config/kiorc`, `~/.config/vesktop-flags.conf` |
+| **Scripts** | `~/.local/bin/` — omasnap launcher, screenshot, shell-switch, wallpaper-theme, update-all, update-count, rofi-shortcuts, compress10mb, toggle-layout, librepods-quit, steam-shader-guard, session-idle/lock, hypr-plugins, … |
 
 ## Notes
 
@@ -184,10 +188,13 @@ installer (`~/.local/state/dotfiles-backups/`).
   adjust them after cloning (notably `hypr/config/autostart.lua`,
   `hypr/config/binds.lua`, `hypr/config/plugins.lua`,
   `noctalia/config.toml`, `hypridle.conf` and `local/bin/rofi-shortcuts`).
-- `~/.local/lib/hyprland/hypredging.so` is a small **prebuilt plugin**
-  (x86-64) compiled against Hyprland 0.57. If Hyprland refuses to load it
-  after a major upgrade, rebuild it or comment out `plugins.lua` and
-  `hypr-plugins` in `autostart.lua`; everything else works without it.
+- `~/.local/lib/hyprland/hypredging.so` is a prebuilt x86-64 copy of
+  [Hypredging v0.7.0](https://github.com/mscharstrom/hypredging), matching the
+  Hyprland 0.57.2 ABI. Plugins are ABI-sensitive: after upgrading Hyprland,
+  rebuild the matching Hypredging revision and replace both copies of the
+  `.so` (here and in `home/.local/lib/hyprland/`). `plugins.lua` now skips the
+  plugin options when it is not loaded, so a stale binary no longer breaks
+  the rest of the config.
 - `~/.local/lib/omasnap/` contains a **prebuilt x86-64 binary** plus its Qt
   layer-shell library/plugin (the `omasnap-bin` AUR package is an
   alternative). `~/.local/bin/omasnap` sets `LD_LIBRARY_PATH` and
@@ -195,5 +202,9 @@ installer (`~/.local/state/dotfiles-backups/`).
   older `screenshot`/swappy scripts if you remove the new keybinds.
 - `update-count` writes to `~/.cache/ukishima/` and is read by the
   **Ukishima** shell, which is not bundled (see "Not included").
+- The included systemd units are only linked, not enabled (except the cliphist
+  service). Enable what you want with `systemctl --user enable --now <unit>`.
+- `librepods-quit` is bound to `Super+Alt+Q`: LibrePods' X only hides it, so
+  the script sends SIGTERM to really quit it.
 - Neovim uses [LazyVim](https://lazyvim.github.io/); plugins install
   automatically on first launch.

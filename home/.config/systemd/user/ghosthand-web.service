@@ -1,0 +1,13 @@
+[Unit]
+Description=Ghosthand: web console for iPhone control
+Wants=ghosthand-mirror.service
+After=ghosthand-mirror.service
+
+[Service]
+Type=simple
+ExecStart=/home/zxx/Ghosthand/.venv/bin/python -u /home/zxx/Ghosthand/web.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

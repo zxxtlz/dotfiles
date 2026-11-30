@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Actually quit LibrePods.
+#
+# Its Main.qml does `onClosing: mainWindow.visible = false` and main.cpp sets
+# `setQuitOnLastWindowClosed(false)`, so clicking the X (or sending a normal WM
+# close) only hides the window. The only in-app quit is the system-tray menu,
+# which is not available on this setup. Send SIGTERM instead so the process
+# really exits.
+
+set -u
+
+# Prefer the PID of the visible LibrePods window, so nothing else is touched.
+pid=$(hyprctl clients 2>/dev/null | awk '
+    /^Window / { win = $2 }
+    /class: me\.kavishdevar\.librepods/ { match_class = 1 }
+    match_class && /^[[:space:]]*pid:/ { print $2; exit }
+')
+
+if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+    kill -TERM "$pid"
+    exit 0
+fi
+
+# No visible window: the hidden --hide autostart instance may still be running.
+pkill -TERM -x librepods 2>/dev/null || true

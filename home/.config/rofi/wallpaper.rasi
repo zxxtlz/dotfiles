@@ -11,19 +11,19 @@
 
     /* Replace rofi's built-in Solarized palette variables so no default
        light colours leak into alternating rows or mode buttons. */
-    background:                    #392416;
+    background:                    #423024;
     foreground:                    #e7e5e4;
-    lightbg:                       #51331f;
+    lightbg:                       #58402f;
     lightfg:                       #bfb9b5;
     normal-background:             transparent;
     normal-foreground:             #e7e5e4;
     alternate-normal-background:   transparent;
     alternate-normal-foreground:   #e7e5e4;
-    selected-normal-background:    #e8a87d;
+    selected-normal-background:    #d3ad92;
     selected-normal-foreground:    #111111;
-    active-background:             #51331f;
+    active-background:             #58402f;
     active-foreground:             #e7e5e4;
-    selected-active-background:    #e8a87d;
+    selected-active-background:    #d3ad92;
     selected-active-foreground:    #111111;
     alternate-active-background:   transparent;
     alternate-active-foreground:   #e7e5e4;
@@ -33,7 +33,7 @@
     selected-urgent-foreground:    #690005;
     alternate-urgent-background:   transparent;
     alternate-urgent-foreground:   #e7e5e4;
-    separatorcolor:                #8c5835;
+    separatorcolor:                #8d674c;
 }
 
 window {
@@ -41,9 +41,9 @@ window {
     location:         center;
     anchor:           center;
     border:           1px;
-    border-color:     #e8a87d66;
+    border-color:     #d3ad9266;
     border-radius:    20px;
-    background-color: #392416f7;
+    background-color: #423024f7;
     padding:          16px;
 }
 
@@ -52,9 +52,9 @@ mainbox {
 }
 
 inputbar {
-    background-color: #472d1b;
+    background-color: #4f392a;
     border:           1px;
-    border-color:     #8c5835;
+    border-color:     #8d674c;
     border-radius:    14px;
     padding:          14px 18px;
     spacing:          14px;
@@ -62,7 +62,7 @@ inputbar {
 }
 
 prompt {
-    text-color: #e8a87d;
+    text-color: #d3ad92;
     font:       "Adwaita Sans Bold 13";
 }
 
@@ -103,14 +103,14 @@ element alternate.urgent {
 
 element normal.active,
 element alternate.active {
-    background-color: #51331f;
+    background-color: #58402f;
     text-color:       #e7e5e4;
 }
 
 element selected.normal,
 element selected.active,
 element selected.urgent {
-    background-color: #e8a87d;
+    background-color: #d3ad92;
     text-color:       #111111;
 }
 
@@ -129,7 +129,7 @@ mode-switcher {
 }
 
 button {
-    background-color: #472d1b;
+    background-color: #4f392a;
     text-color:       #bfb9b5;
     border:           0px;
     border-radius:    10px;
@@ -137,13 +137,13 @@ button {
 }
 
 button selected {
-    background-color: #e8a87d;
+    background-color: #d3ad92;
     text-color:       #111111;
 }
 
 scrollbar {
     width:        6px;
-    handle-color: #8c5835;
+    handle-color: #8d674c;
     handle-width: 6px;
 }
 

@@ -1,0 +1,14 @@
+[Unit]
+Description=Ghosthand: AirPlay receiver for iPhone screen
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+ExecStart=/home/zxx/Ghosthand/start_uxplay.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
