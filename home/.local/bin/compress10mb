@@ -599,6 +599,25 @@ def video_encode(src: Path, target: Path, plan: dict, codec: str,
         raise RuntimeError(f"pass 2 failed: {err.strip().splitlines()[-1][:200]}")
 
 
+def scratch_dir() -> Path:
+    """Create a private scratch dir for ffmpeg's two-pass log files.
+
+    Never assume a fixed /tmp path exists. An earlier build used
+    /tmp/opencode, which is only present while an OpenCode session runs, so
+    every video encode died with FileNotFoundError before ffmpeg even started.
+    The compressor's own cache dir is always ours; the system temp dir is the
+    fallback.
+    """
+    for parent in (CACHE, None):
+        try:
+            if parent is not None:
+                parent.mkdir(parents=True, exist_ok=True)
+            return Path(tempfile.mkdtemp(prefix="c10-", dir=parent))
+        except OSError:
+            continue
+    raise RuntimeError("no writable temporary directory")
+
+
 def compress_video(src: Path, out_dir: Path, limit: int, codec: str,
                    fast: bool, preset: str, force: bool,
                    quiet: bool,
@@ -611,7 +630,7 @@ def compress_video(src: Path, out_dir: Path, limit: int, codec: str,
     info = probe(src)
     plan = video_plan(info, limit)
     target = unique_target(out_dir / src.name, f"_{size_tag(limit)}mb", "mp4")
-    passlog = Path(tempfile.mkdtemp(prefix="c10-", dir="/tmp/opencode")) / "ff"
+    passlog = scratch_dir() / "ff"
     say(f"  {src.name}: {mb(size)}, {plan['duration']:.1f}s -> "
         f"{max(30, plan['vbit'] // 1000)} kbps video @ {plan['tier']}")
 
